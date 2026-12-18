@@ -327,3 +327,6 @@ MIT © Zenith Protocol Contributors
 
 <!-- handsoff-issue-516 -->
 - #516: Oracle quote lookup re-queries the database for every price in a request
+
+<!-- handsoff-issue-519 -->
+- #519: Startup loads the entire contract metadata table into memory
