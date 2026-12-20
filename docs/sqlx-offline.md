@@ -28,10 +28,36 @@ DATABASE_URL=sqlite://zenith.db cargo sqlx prepare
 database and rewrites `.sqlx/`. Commit the changed `query-*.json` files
 alongside the code change.
 
+You can also run `make sqlx-prepare` (with `DATABASE_URL` exported in your
+shell), which wraps `cargo sqlx prepare --workspace` and fails fast with a
+clear message if `DATABASE_URL` is unset.
+
 CI runs `cargo sqlx prepare --check` against a freshly migrated database on
 every push/PR. It fails if `.sqlx/` is missing a query or if any metadata
 file differs from what the live database describes — i.e. exactly when you
 forgot to run `cargo sqlx prepare`.
+
+## Regenerating the cache
+
+If you edit a `sqlx::query!` call and then run `cargo build --offline`, the
+build fails with an error about a missing query hash (e.g. `no cached data
+for query ...`). That means `.sqlx/` no longer matches the query string.
+
+To fix it, regenerate the cache against a migrated database:
+
+```bash
+DATABASE_URL=sqlite://zenith.db cargo sqlx prepare
+```
+
+Then rebuild offline:
+
+```bash
+cargo build --offline
+```
+
+The regenerated `.sqlx/query-*.json` files are **committed to the repo** —
+they are not gitignored. Stage and commit them together with your query
+change so CI and other contributors pick up the new metadata.
 
 ## Building without a database
 
